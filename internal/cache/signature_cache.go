@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/kvstore"
+	internalsignature "github.com/router-for-me/CLIProxyAPI/v8/internal/signature"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/util"
 	log "github.com/sirupsen/logrus"
 )
@@ -53,6 +54,11 @@ func WithSignatureCacheScope(ctx context.Context, scope string) context.Context 
 		scope: strings.TrimSpace(scope),
 		bound: true,
 	})
+}
+
+// SignatureCacheScope returns the bound upstream credential signature scope on ctx.
+func SignatureCacheScope(ctx context.Context) (string, bool) {
+	return signatureCacheScope(ctx)
 }
 
 func signatureCacheScope(ctx context.Context) (string, bool) {
@@ -358,16 +364,20 @@ func HasValidSignature(modelName, signature string) bool {
 	return (signature != "" && len(signature) >= MinValidSignatureLen) || (signature == "skip_thought_signature_validator" && GetModelGroup(modelName) == "gemini")
 }
 
+// GetModelGroup resolves the signature cache family for modelName via
+// signature.SignatureProviderFromModelName so cache bucketing stays strictly
+// aligned with provider compatibility classification.
 func GetModelGroup(modelName string) string {
-	normalized := strings.ToLower(strings.TrimSpace(modelName))
-	if strings.Contains(normalized, "gpt") {
-		return "gpt"
-	} else if strings.Contains(normalized, "claude") {
+	switch internalsignature.SignatureProviderFromModelName(modelName) {
+	case internalsignature.SignatureProviderClaude:
 		return "claude"
-	} else if strings.Contains(normalized, "gemini") {
+	case internalsignature.SignatureProviderGemini:
 		return "gemini"
+	case internalsignature.SignatureProviderGPT:
+		return "gpt"
+	default:
+		return modelName
 	}
-	return modelName
 }
 
 func signatureKVKey(modelName, text string) string {

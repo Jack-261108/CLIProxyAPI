@@ -2,7 +2,9 @@ package auth
 
 import (
 	"context"
+	"hash/fnv"
 	"net/http"
+	"strconv"
 	"testing"
 
 	cliproxyexecutor "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/executor"
@@ -55,5 +57,34 @@ func TestHomeDispatchPreservesForkAndCompactionKind(t *testing.T) {
 				t.Fatalf("caller headers mutated: %q", got)
 			}
 		})
+	}
+}
+
+func TestHomeDispatchDerivesAntigravitySessionID(t *testing.T) {
+	dispatcher := &sessionKindCaptureDispatcher{
+		fixtureHomeDispatcher: fixtureHomeDispatcher{
+			payload: []byte(`{"auth":{"id":"ag-a","provider":"antigravity"}}`),
+		},
+	}
+	manager := newHomeSelectionTestManager(t, dispatcher)
+	manager.RegisterExecutor(schedulerTestExecutor{provider: "antigravity"})
+
+	h := fnv.New64a()
+	_, _ = h.Write([]byte("casc-C"))
+	sessS := strconv.FormatInt(int64(h.Sum64()), 10)
+	parentBody := []byte(`{"requestType":"agent","request":{"sessionId":"` + sessS + `","labels":{"cascade_id":"casc-C","root_cascade_id":"casc-C"},"contents":[{"role":"user","parts":[{"text":"plan"}]}]}}`)
+	opts := cliproxyexecutor.Options{OriginalRequest: parentBody}
+	opts.EnsureMetadata()
+	selection, errSelection := manager.pickHomeDispatchSelection(t.Context(), "gemini-pro-orchestrator", opts)
+	if errSelection != nil {
+		t.Fatal(errSelection)
+	}
+	selection.End("test_complete")
+
+	if dispatcher.sessionID != "session:casc-C" {
+		t.Fatalf("sessionID = %q, want %q", dispatcher.sessionID, "session:casc-C")
+	}
+	if dispatcher.parentSessionID != "" {
+		t.Fatalf("parentSessionID = %q, want empty", dispatcher.parentSessionID)
 	}
 }

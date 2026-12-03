@@ -57,6 +57,8 @@ env:
     internal/pluginhost/home_local_executor_credentials_test.go
     internal/pluginhost/home_local_executor_recursion_test.go
     internal/pluginhost/home_local_executor_test.go
+    internal/runtime/executor/antigravity_aicode_review_findings_test.go
+    internal/runtime/executor/antigravity_aicode_routing_test.go
     internal/runtime/executor/antigravity_executor_issue8168_test.go
     internal/runtime/executor/helps/cache_helpers_test.go
     internal/runtime/executor/helps/home_refresh_test.go

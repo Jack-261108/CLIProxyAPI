@@ -1,0 +1,13 @@
+{
+  "secrets": true,
+  "personal": true,
+  "kinds": null,
+  "words": [
+    "corp-internal-project"
+  ],
+  "words_any_case": false,
+  "rules": null,
+  "actions": null,
+  "key_path": "auths/redact.key",
+  "config_path": "auths/redact-config.json"
+}
