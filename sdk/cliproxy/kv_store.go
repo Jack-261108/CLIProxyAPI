@@ -1,12 +1,14 @@
 package cliproxy
 
 import (
+	"github.com/router-for-me/CLIProxyAPI/v8/internal/cache"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/kvstore"
 	log "github.com/sirupsen/logrus"
 )
 
 func (s *Service) applyKVStoreConfig(cfg *config.Config) {
+	cache.SetThoughtSignatureTTL(cfg.EffectiveThoughtSignatureTTL())
 	if s == nil {
 		if errShutdown := kvstore.ShutdownLocal(); errShutdown != nil {
 			log.Errorf("failed to shutdown local kv store: %v", errShutdown)
