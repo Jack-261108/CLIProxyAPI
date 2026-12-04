@@ -378,14 +378,16 @@ func (s *Service) startModelCatalogUpdaters(ctx context.Context) {
 	s.cfgMu.RUnlock()
 	proxyURL := ""
 	if cfg != nil {
-		registry.StartModelCatalogUpdaters(ctx, cfg.Models, false)
+		// Home is pruned in this fork, so the catalog never runs in home mode.
+		// The proxy provider still tracks config reloads via currentProxyURL.
+		registry.StartModelCatalogUpdatersWithProxyProvider(ctx, cfg.Models, false, s.currentProxyURL)
 		proxyURL = cfg.ProxyURL
 	}
 	executor.StartXAIVersionUpdater(ctx, proxyURL)
-	sdkAuth.StartAntigravityVersionUpdaterWithProxyProvider(ctx, s.antigravityVersionProxyURL)
+	sdkAuth.StartAntigravityVersionUpdaterWithProxyProvider(ctx, s.currentProxyURL)
 }
 
-func (s *Service) antigravityVersionProxyURL() string {
+func (s *Service) currentProxyURL() string {
 	cfg := s.currentConfig()
 	if cfg == nil {
 		return ""
