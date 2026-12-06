@@ -142,7 +142,6 @@ func TestServiceApplyKVStoreConfig_UpdatesThoughtSignatureTTLAcrossModes(t *test
 func TestServiceApplyKVStoreConfig_AppliesSyncAndTTLRefreshOptions(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "kv-options.db")
 	t.Cleanup(func() {
-		home.ClearCurrent()
 		_ = kvstore.ShutdownLocal()
 	})
 	svc := &Service{}

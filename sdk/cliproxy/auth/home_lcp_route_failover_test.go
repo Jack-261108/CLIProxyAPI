@@ -11,7 +11,6 @@ import (
 
 	"github.com/MoeForge/moego/json"
 	internalconfig "github.com/router-for-me/CLIProxyAPI/v8/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v8/internal/home"
 	"github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/executionregistry"
 	cliproxyexecutor "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/executor"
 	sdktranslator "github.com/router-for-me/CLIProxyAPI/v8/sdk/translator"
@@ -1294,7 +1293,7 @@ func (d *homeLCPCooldownThenNotFoundDispatcher) RPopAuthWithSessionHierarchy(_ c
 		if pinned == "cred-a" {
 			return []byte(`{"error":{"type":"model_cooldown","message":"cred-a cooling","retryable":true,"retry_after_ms":60000}}`), nil
 		}
-		return nil, home.ErrAuthNotFound
+		return nil, ErrHomeAuthNotFound
 	}
 	return json.Marshal(homeAuthDispatchResponse{Auth: Auth{ID: "cred-a", Provider: "claude", Status: StatusActive}})
 }

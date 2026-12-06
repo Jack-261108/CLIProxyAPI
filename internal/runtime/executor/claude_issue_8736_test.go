@@ -13,7 +13,6 @@ import (
 	"github.com/google/uuid"
 	claudeauth "github.com/router-for-me/CLIProxyAPI/v8/internal/auth/claude"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/config"
-	homekv "github.com/router-for-me/CLIProxyAPI/v8/internal/home"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/kvstore"
 	"github.com/router-for-me/CLIProxyAPI/v8/internal/runtime/executor/helps"
 	cliproxyauth "github.com/router-for-me/CLIProxyAPI/v8/sdk/cliproxy/auth"
@@ -272,7 +271,7 @@ func TestClaudeIssue8736_CloakedSessionIDIsUUIDv4AndScopedPerCredential(t *testi
 }
 
 func TestClaudeIssue8736_PreUpgradeDatePinKVKeyRemainsReadableAcrossCredentials(t *testing.T) {
-	homekv.ClearCurrent()
+	kvstore.RegisterHomeProvider(nil)
 	if errShutdown := kvstore.ShutdownLocal(); errShutdown != nil {
 		t.Fatalf("kvstore.ShutdownLocal() setup error = %v", errShutdown)
 	}
@@ -280,7 +279,7 @@ func TestClaudeIssue8736_PreUpgradeDatePinKVKeyRemainsReadableAcrossCredentials(
 
 	dbPath := filepath.Join(t.TempDir(), "kv.db")
 	t.Cleanup(func() {
-		homekv.ClearCurrent()
+		kvstore.RegisterHomeProvider(nil)
 		if errShutdown := kvstore.ShutdownLocal(); errShutdown != nil {
 			t.Errorf("kvstore.ShutdownLocal() cleanup error = %v", errShutdown)
 		}
@@ -295,7 +294,7 @@ func TestClaudeIssue8736_PreUpgradeDatePinKVKeyRemainsReadableAcrossCredentials(
 	const incomingSession = "legacy-upgrade-date-pin-session"
 	legacySessionID := uuid.NewSHA1(uuid.NameSpaceOID, []byte("cli-proxy-api\x00claude\x00agent-conversation\x00header:"+incomingSession)).String()
 	legacyKVKey := "cpa:claude:session-date-pin:" + helps.ClaudeSessionDatePinKey(legacySessionID)
-	kvClient, kvActive, errKV := homekv.CurrentKVClient()
+	kvClient, kvActive, errKV := kvstore.CurrentKVClient()
 	if errKV != nil || !kvActive || kvClient == nil {
 		t.Fatalf("CurrentKVClient() = (%v, %v, %v), want active local KV client", kvClient, kvActive, errKV)
 	}
